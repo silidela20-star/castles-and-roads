@@ -1,0 +1,9 @@
+{
+  "name": "castles-and-roads-coop",
+  "version": "1.0.0",
+  "description": "Cooperative Carcassonne-style English game for the classroom (2-8 players, live teacher view)",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "ws": "^8.18.0" }
+}

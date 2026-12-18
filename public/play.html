@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Castles and Roads</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="/style.css">
+<style>
+html,body{height:100%}
+body{display:flex;flex-direction:column;overflow:hidden}
+.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px max(12px,env(safe-area-inset-right,0px)) 6px max(12px,env(safe-area-inset-left,0px));padding-top:max(8px,env(safe-area-inset-top,0px));background:var(--surface);border-bottom:2px solid var(--line)}
+.top .code{font-family:var(--font-head);font-weight:800;letter-spacing:.2em;background:var(--accent-soft);color:var(--accent-deep);border-radius:10px;padding:0 10px}
+.team{flex:1;min-width:150px}
+.meter{height:12px;border-radius:99px;background:var(--line);overflow:hidden;position:relative}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--gold));width:0;transition:width .4s}
+.meter b{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);opacity:.45}
+.tsc{font-family:var(--font-head);font-weight:800;font-size:1.25rem}
+.roster{display:flex;gap:6px;flex-wrap:wrap;padding:6px max(12px,env(safe-area-inset-left,0px));background:var(--bg)}
+.pc{display:flex;gap:5px;align-items:center;background:var(--surface);border:2px solid var(--line);border-radius:999px;padding:0 10px;font-weight:800;font-size:.85rem}
+.pc.me{border-color:var(--accent)}
+.pc.task::after{content:"✏️"}
+.pc.off{opacity:.45}
+.stage{flex:1;min-height:0;padding:0 max(8px,env(safe-area-inset-right,0px)) 0 max(8px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;position:relative}
+#bsc{flex:1;min-height:0}
+.zoom{position:absolute;right:max(16px,env(safe-area-inset-right,0px));top:8px;display:flex;flex-direction:column;gap:6px;z-index:4}
+.zoom button{width:38px;height:38px;border-radius:50%;border:2px solid var(--line);background:var(--surface);font-weight:800;font-size:1.2rem}
+.dock{background:var(--surface);border-top:2px solid var(--line);padding:8px max(12px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center}
+.hand{display:flex;gap:10px}
+.hbtn{width:84px;height:84px;padding:0;border:3px solid var(--line);border-radius:12px;background:var(--surface);position:relative;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+.hbtn svg{width:100%;height:100%;display:block}
+.hbtn[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold)}
+.hbtn.dim{opacity:.35}
+.dtxt{max-width:260px}
+.dock .msg{font-weight:800;max-width:300px}
+.ov{position:fixed;inset:0;z-index:50;background:rgba(6,25,13,.7);display:grid;place-items:center;padding:14px;overflow:auto}
+.mbox{width:min(560px,100%);max-height:94vh;overflow:auto;background:var(--surface);border:3px solid var(--accent);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.tk{align-self:flex-start;font-family:var(--font-head);font-weight:800;color:var(--accent-ink);background:var(--accent);border-radius:999px;padding:2px 14px;font-size:.9rem}
+.sent{font-size:1.25rem;font-weight:700;line-height:1.9}
+.sent input{font:inherit;font-weight:800;width:8.5em;border:0;border-bottom:3px solid var(--accent);background:var(--accent-soft);color:var(--ink);border-radius:8px 8px 0 0;padding:0 8px;text-align:center}
+.sent input.wide{width:min(100%,18em);display:block;margin:4px 0}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.opt{border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:10px;font-weight:800;font-size:1.05rem}
+.opt:hover{border-color:var(--accent)}
+.opt.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.pic{font-size:3.4rem;text-align:center;line-height:1}
+.note{background:var(--gold-soft);border-radius:10px;padding:8px 12px}
+.fb{font-weight:800;min-height:1.4em}.fb.bad{color:var(--bad)}.fb.good{color:var(--ok)}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:99px;font-weight:800;z-index:60;max-width:90vw}
+.center{max-width:520px;margin:8vh auto;text-align:center;display:flex;flex-direction:column;gap:12px;padding:0 16px}
+.stars{font-size:2.4rem}
+</style>
+</head>
+<body>
+<div id="app" style="display:flex;flex-direction:column;flex:1;min-height:0"></div>
+<div class="ov" id="ov" hidden><div class="mbox" id="mbox"></div></div>
+<div class="toast" id="toast" hidden></div>
+<script src="/shared/tiles.js"></script>
+<script src="/art.js"></script>
+<script src="/board.js"></script>
+<script>
+(function(){
+'use strict';
+const {Board,defs,tileSVG,meepleIcon,esc}=GB;
+const $=s=>document.querySelector(s);
+const q=new URLSearchParams(location.search);
+const CODE=(q.get('code')||'').toUpperCase(),NAME=q.get('name')||'Player';
+const TK='cr-token-'+CODE;
+let ws=null,st=null,me=null,board=null,hidden=false;
+const L={idx:0,rots:[0,0,0],cell:null,lastTask:null,draft:''};
+let fatal=false,retry=0;
+defs();
+
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{t.hidden=true},2600)}
+function connect(){
+  ws=new WebSocket((location.protocol==='https:'?'wss':'ws')+'://'+location.host+'/ws');
+  ws.onopen=()=>{retry=0;let tok=null;try{tok=localStorage.getItem(TK)}catch(e){}ws.send(JSON.stringify({t:'join',code:CODE,name:NAME,token:tok}))};
+  ws.onmessage=e=>{const m=JSON.parse(e.data);
+    if(m.t==='state'){st=m;me=m.me||null;if(me){try{localStorage.setItem(TK,me.token)}catch(e){}}onState()}
+    else if(m.t==='toast')toast(m.msg);
+    else if(m.t==='wrong')onWrong();
+    else if(m.t==='failed')onFailed(m.reveal);
+    else if(m.t==='error'){if(m.fatal){fatal=true;$('#app').innerHTML=`<div class="center card"><h2>Oops</h2><p>${esc(m.msg)}</p><a class="btn" href="/" style="text-decoration:none">Back</a></div>`;closeModal()}else toast(m.msg)}
+  };
+  ws.onclose=()=>{if(fatal)return;retry++;toast('Connection lost. Connecting again…');setTimeout(connect,Math.min(4000,500*retry))};
+}
+setInterval(()=>{if(ws&&ws.readyState===1)ws.send('{"t":"ping"}')},20000);
+const send=o=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))};
+
+/* ---------- layout ---------- */
+function shell(){
+  if($('#bsc'))return;
+  $('#app').innerHTML=`
+  <div class="top"><span class="code">${esc(CODE)}</span><div class="team"><div class="row" style="justify-content:space-between"><span class="tsc" id="tsc"></span><span class="meta" id="deck"></span></div><div class="meter"><i id="mi"></i><b id="m1"></b><b id="m2"></b></div></div></div>
+  <div class="roster" id="roster"></div>
+  <div class="stage"><div class="bsc" id="bsc"></div><div class="zoom"><button id="zp" type="button" aria-label="Zoom in">+</button><button id="zm" type="button" aria-label="Zoom out">−</button><button id="zc" type="button" aria-label="Centre">◎</button></div></div>
+  <div class="dock" id="dock"></div>`;
+  board=new Board($('#bsc'),{onCell:(x,y)=>{if(canPlace()){L.cell={x,y};render()}},onGhost:()=>doPlace(),onMarker:fi=>{send({t:'meeple',fi})}});
+  $('#zp').onclick=()=>board.zoom(12);$('#zm').onclick=()=>board.zoom(-12);
+  $('#zc').onclick=()=>{const t=st.board[st.board.length-1];if(t)board.center(t.x,t.y)};
+}
+const myP=()=>st&&me?st.players.find(p=>p.id===me.id):null;
+const canPlace=()=>st&&st.phase==='play'&&!st.paused&&myP()&&myP().status==='idle'&&me.hand.length>0;
+function boardMap(){return new Map(st.board.map(t=>[t.k,t]))}
+function blocked(x,y){return st.players.some(p=>p.pend&&p.id!==me.id&&Math.abs(p.pend.x-x)+Math.abs(p.pend.y-y)<=1)}
+function legal(){
+  if(!canPlace())return[];
+  const id=me.hand[L.idx];if(!id)return[];
+  return TILES.legalCells(boardMap(),id,L.rots[L.idx]).filter(([x,y])=>!blocked(x,y));
+}
+function doPlace(){
+  if(!canPlace()||!L.cell)return;
+  const id=me.hand[L.idx];
+  send({t:'pick',idx:L.idx,rot:L.rots[L.idx],x:L.cell.x,y:L.cell.y});
+}
+
+/* ---------- state ---------- */
+function onState(){
+  if(fatal)return;
+  if(st.phase==='lobby'&&!st.board.length){lobby();return}
+  shell();
+  if(L.idx>=me.hand.length)L.idx=Math.max(0,me.hand.length-1);
+  const mp=myP();
+  if(mp&&mp.status!=='idle')L.cell=null;
+  if(L.cell&&!legal().some(([x,y])=>x===L.cell.x&&y===L.cell.y))L.cell=null;
+  render();
+  taskUI();
+  if(st.phase==='over')overUI();
+}
+function lobby(){
+  $('#app').innerHTML=`<div class="center card"><h1>Waiting…</h1><p>You are in room <b>${esc(CODE)}</b>. The teacher will start the game soon.</p><div class="row" style="justify-content:center">${st.players.map(p=>`<span class="pc ${me&&p.id===me.id?'me':''}"><i class="dot" style="--pc:${p.color}"></i>${esc(p.name)}</span>`).join('')}</div></div>`;
+}
+function render(){
+  const mp=myP();
+  $('#tsc').textContent='⭐ '+st.score+' / '+st.goal;
+  $('#deck').textContent='Tiles left: '+(st.deckLeft+st.players.reduce((a,p)=>a+p.hand,0));
+  $('#mi').style.width=Math.min(100,st.score/(st.goal*1.5)*100)+'%';
+  $('#m1').style.left=(st.goal*.5/(st.goal*1.5)*100)+'%';$('#m2').style.left=(st.goal/(st.goal*1.5)*100)+'%';
+  $('#roster').innerHTML=st.players.map(p=>`<span class="pc ${p.id===me.id?'me':''} ${p.status==='task'?'task':''} ${p.connected?'':'off'}"><i class="dot" style="--pc:${p.color}"></i>${esc(p.name)}</span>`).join('');
+  const view={legal:legal(),meId:me.id,meColor:mp.color,markerTile:null,markers:[]};
+  if(L.cell&&canPlace())view.sel={x:L.cell.x,y:L.cell.y,id:me.hand[L.idx],rot:L.rots[L.idx]};
+  if(mp.status==='meeple'&&me.meepleOpts){const lt=lastTileOf();if(lt){view.markers=me.meepleOpts;view.markerTile=lt.k}}
+  if(mp.status==='task'&&me.pend){view.sel={x:me.pend.x,y:me.pend.y,id:me.hand[me.pend.idx],rot:me.pend.rot}}
+  board.render(st,view);
+  dock(mp);
+}
+function lastTileOf(){return st.board.length?st.board[st.board.length-1]:null}
+function dock(mp){
+  const d=$('#dock');let h='';
+  if(st.phase==='over'){d.innerHTML='<b>Game over</b>';return}
+  if(st.paused){d.innerHTML='<b>⏸ The teacher paused the game.</b>';return}
+  if(mp.status==='meeple'){d.innerHTML=`<span class="msg">Tap a round marker on the tile to put a helper there. A helper doubles the points when the road, city or church is finished.</span><button class="btn ghost" id="skip" type="button">No helper</button>`;$('#skip').onclick=()=>send({t:'meeple',fi:null});return}
+  if(mp.status==='task'){d.innerHTML='<span class="msg">Do the task in the window ✏️</span>';return}
+  if(!me.hand.length){d.innerHTML='<span class="msg">No tiles in your hand. Wait for your friends.</span>';return}
+  h+='<div class="hand">'+me.hand.map((id,i)=>`<button class="hbtn" type="button" data-i="${i}" aria-pressed="${i===L.idx}" aria-label="Tile ${i+1}">${tileSVG(id,L.rots[i])}</button>`).join('')+'</div>';
+  h+='<button class="btn ghost" id="rot" type="button">⟳ Turn</button>';
+  const n=legal().length;
+  h+=L.cell?'<button class="btn gold" id="ok" type="button">✓ Place here</button>':`<span class="msg">${n?'Tap a glowing place on the table.':'No free place for this tile now. Turn it, take the other tile, or wait for your friends.'}</span>`;
+  d.innerHTML=h;
+  $$('.hbtn').forEach(b=>b.onclick=()=>{L.idx=+b.dataset.i;L.cell=null;render()});
+  $('#rot').onclick=()=>{L.rots[L.idx]=(L.rots[L.idx]+1)%4;L.cell=null;render()};
+  if($('#ok'))$('#ok').onclick=doPlace;
+}
+const $$=s=>[...document.querySelectorAll(s)];
+
+/* ---------- task window ---------- */
+const ov=$('#ov'),mbox=$('#mbox');
+function closeModal(){ov.hidden=true;mbox.innerHTML='';L.lastTask=null}
+function taskUI(){
+  if(!me||!me.task){if(L.lastTask&&!L.reveal)closeModal();return}
+  const tk=me.task;
+  if(L.lastTask===tk.id){return}
+  L.lastTask=tk.id;L.reveal=false;
+  let b=`<span class="tk">${esc(tk.ex)}</span>`;
+  if(tk.kind==='gap'){
+    let s=esc(tk.sentence);
+    if(tk.prompt)b+=`<p class="note"><b>${esc(tk.prompt)}</b></p>`;
+    tk.blanks.forEach((bl,i)=>{s=s.replace('{'+i+'}',`<input class="gi${bl.wide?' wide':''}" data-i="${i}" placeholder="${esc(bl.hint)}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Blank ${i+1}">`)});
+    b+=`<div class="sent">${s}</div><div class="fb" id="fb" aria-live="polite"></div><div class="row"><button class="btn" id="chk" type="button">Check</button><button class="btn ghost" id="cx" type="button">Back</button></div>`;
+  }else if(tk.kind==='mc'){
+    if(tk.picture)b+=`<div class="pic">${tk.picture}</div>`;
+    b+=`<div class="sent">${esc(tk.prompt)}</div>${tk.note?`<div class="note">${esc(tk.note)}</div>`:''}<div class="opts">${tk.options.map(o=>`<button class="opt" type="button" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div><div class="fb" id="fb" aria-live="polite"></div><div class="row"><button class="btn ghost" id="cx" type="button">Back</button></div>`;
+  }else{
+    b+=`<div class="sent">${esc(tk.prompt)}</div><p class="meta">Say your answer aloud to your team. Use full sentences and the word “because”.</p><div class="row"><button class="btn gold" id="done" type="button">✓ I have said it</button><button class="btn ghost" id="cx" type="button">Back</button></div>`;
+  }
+  mbox.innerHTML=b;ov.hidden=false;
+  const first=mbox.querySelector('input');if(first&&innerWidth>700)first.focus();
+  const cx=$('#cx');if(cx)cx.onclick=()=>{send({t:'cancel'});closeModal()};
+  if(tk.kind==='gap'){
+    const ins=$$('.gi');
+    const sendDraft=()=>{send({t:'draft',v:ins.map(i=>i.value).join(' | ')})};let dt=null;
+    ins.forEach(i=>{i.oninput=()=>{clearTimeout(dt);dt=setTimeout(sendDraft,250)};i.onkeydown=e=>{if(e.key==='Enter')$('#chk').click()}});
+    $('#chk').onclick=()=>{if(ins.some(i=>!i.value.trim())){$('#fb').className='fb bad';$('#fb').textContent='Fill every blank.';return}send({t:'answer',a:ins.map(i=>i.value)})};
+  }else if(tk.kind==='mc'){
+    $$('.opt').forEach(o=>o.onclick=()=>{L.lastOpt=o;send({t:'draft',v:o.dataset.o});send({t:'answer',a:o.dataset.o})});
+  }else{
+    $('#done').onclick=()=>send({t:'answer',a:true});
+  }
+}
+function onWrong(){
+  const fb=$('#fb');if(fb){fb.className='fb bad';fb.textContent='Not quite. Try once more!'}
+  if(L.lastOpt){L.lastOpt.classList.add('wrong');L.lastOpt.disabled=true;L.lastOpt=null}
+}
+function onFailed(rev){
+  L.reveal=true;
+  mbox.innerHTML=`<span class="tk">Almost!</span><div class="sent">The answer is:</div><div class="note sent">${esc(rev||'')}</div><p class="meta">The tile goes back to your hand. Try another place or another tile.</p><div class="row"><button class="btn" id="okf" type="button">OK</button></div>`;
+  ov.hidden=false;$('#okf').onclick=()=>{L.reveal=false;closeModal();if(st)onState()};
+}
+function overUI(){
+  const r=st.result;if(!r)return;
+  ov.hidden=false;L.reveal=true;
+  mbox.innerHTML=`<h2 style="text-align:center">Game over</h2><div class="stars" style="text-align:center">${'⭐'.repeat(r.stars)}${'☆'.repeat(3-r.stars)}</div><p style="text-align:center;font-size:1.3rem;font-weight:800">Team score: ${r.score} (goal ${r.goal})</p><div style="display:flex;flex-direction:column;gap:6px">${r.players.map(p=>`<div class="pc"><i class="dot" style="--pc:${p.color}"></i>${esc(p.name)} — first-try answers: ${p.ok} / ${p.total}</div>`).join('')}</div><button class="btn ghost" id="cl" type="button">Look at the table</button>`;
+  $('#cl').onclick=()=>{ov.hidden=true};
+}
+connect();
+})();
+</script>
+</body>
+</html>

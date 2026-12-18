@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Teacher room · Castles and Roads</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="/style.css">
+<style>
+.hd{display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:space-between;margin-bottom:12px}
+.big{font-family:var(--font-head);font-weight:800;font-size:2.6rem;letter-spacing:.25em;background:var(--accent-soft);color:var(--accent-deep);border-radius:14px;padding:0 18px;line-height:1.3}
+.link{word-break:break-all;font-weight:800;color:var(--accent-deep)}
+.grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:1000px){.grid{grid-template-columns:minmax(0,420px) minmax(0,1fr);align-items:start}}
+.pcards{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.pcard{background:var(--surface);border:3px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.pcard.task{border-color:var(--gold)}
+.pcard .nm{display:flex;gap:8px;align-items:center;font-weight:800;font-size:1.05rem}
+.pcard .nm .sp{margin-left:auto}
+.live{background:var(--gold-soft);border-radius:10px;padding:8px 10px;font-weight:700;min-width:0;overflow-wrap:anywhere}
+.live .ex{font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.live u{font-weight:800;color:var(--accent-deep);text-decoration-thickness:3px;text-underline-offset:3px;padding:0 4px}
+.live u.empty{color:var(--muted);font-weight:600}
+.sc{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.sc .n{font-family:var(--font-head);font-weight:800;font-size:2rem}
+.meter{height:14px;border-radius:99px;background:var(--line);overflow:hidden;position:relative;min-width:160px;flex:1}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--gold));width:0;transition:width .4s}
+.meter b{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);opacity:.45}
+#bsc{height:min(62vh,640px);min-height:320px}
+.tl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:340px;overflow:auto}
+.tl li{border-left:5px solid var(--ok);background:var(--bg);border-radius:8px;padding:4px 10px;font-size:.92rem}
+.tl li.bad{border-color:var(--bad)}
+.tl small{color:var(--muted)}
+.tabs{display:flex;gap:6px;margin-bottom:8px}
+.tab{border:2px solid var(--line);background:var(--surface);border-radius:999px;padding:3px 14px;font-weight:800}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.lobby{display:flex;flex-direction:column;gap:12px}
+.rsum{display:flex;gap:10px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><div class="card"><p>Connecting…</p></div></div>
+<script src="/shared/tiles.js"></script>
+<script src="/art.js"></script>
+<script src="/board.js"></script>
+<script>
+(function(){
+'use strict';
+const {Board,defs,esc}=GB;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+let ws=null,st=null,board=null,drafts={},fatal=false,retry=0,tab='players',lastLen=0;
+defs();
+const send=o=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))};
+function connect(){
+  ws=new WebSocket((location.protocol==='https:'?'wss':'ws')+'://'+location.host+'/ws');
+  ws.onopen=()=>{let sv=null;try{sv=JSON.parse(localStorage.getItem('cr-teacher')||'null')}catch(e){}
+    if(sv)send({t:'teacher',code:sv.code,key:sv.key});else send({t:'create'})};
+  ws.onmessage=e=>{const m=JSON.parse(e.data);
+    if(m.t==='created'){try{localStorage.setItem('cr-teacher',JSON.stringify({code:m.code,key:m.key}))}catch(e){}}
+    else if(m.t==='state'){st=m;drafts={};(m.live||[]).forEach(l=>{drafts[l.id]=l.draft});render()}
+    else if(m.t==='draft'){drafts[m.id]=m.draft;liveUpdate(m.id)}
+    else if(m.t==='toast')toast(m.msg);
+    else if(m.t==='error'){if(m.fatal){try{localStorage.removeItem('cr-teacher')}catch(e){}ws.onclose=null;setTimeout(connect,100)}}
+  };
+  ws.onclose=()=>{if(fatal)return;retry++;setTimeout(connect,Math.min(4000,500*retry))};
+}
+setInterval(()=>send({t:'ping'}),20000);
+function toast(m){alert2(m)}
+function alert2(m){const t=document.createElement('div');t.textContent=m;t.style.cssText='position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:99px;font-weight:800;z-index:60';document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
+const joinUrl=()=>location.origin+'/?code='+st.code;
+
+function header(){
+  return `<div class="hd"><div><h1>Teacher room</h1><p class="meta">Students open the site, enter this code and their name.</p></div>
+  <div class="row"><span class="big" aria-label="Room code">${esc(st.code)}</span><div><div class="link">${esc(location.host)}</div><button class="btn ghost sm" id="cp" type="button">Copy link for students</button></div></div></div>`;
+}
+function render(){
+  if(!st)return;
+  if(st.phase==='lobby')return lobby();
+  if(!$('#bsc'))play();
+  update();
+}
+function lobby(){
+  board=null;
+  $('#app').innerHTML=header()+`<div class="card lobby">
+    <h2>Waiting for students (${st.players.length}/8)</h2>
+    <div class="row">${st.players.length?st.players.map(p=>`<span class="pill"><i class="dot" style="--pc:${p.color}"></i>${esc(p.name)} <span class="${p.connected?'':'off'}">${p.connected?'':'(offline)'}</span> <button class="btn bad sm" data-kick="${p.id}" type="button" aria-label="Remove ${esc(p.name)}">✕</button></span>`).join(''):'<span class="meta">Nobody has joined yet.</span>'}</div>
+    <div class="row"><label for="deck" style="font-weight:800">Game length</label><select class="txt" id="deck"><option value="24">Short: 24 tiles (about 20 min)</option><option value="36" selected>Medium: 36 tiles (about 35 min)</option><option value="72">Full: 72 tiles (about 70 min)</option></select></div>
+    <p class="meta">All students play together as one team. Everybody takes tiles and chooses where to put them. Each tile comes with a task from your textbook pages; you see every task live.</p>
+    <div class="row"><button class="btn gold" id="start" type="button" ${st.players.length?'':'disabled'} style="font-size:1.15rem">▶ Start the game</button></div></div>`;
+  $('#cp').onclick=copy;
+  $('#start').onclick=()=>send({t:'start',deck:+$('#deck').value});
+  $$('[data-kick]').forEach(b=>b.onclick=()=>send({t:'kick',pid:b.dataset.kick}));
+}
+function copy(){try{navigator.clipboard.writeText(joinUrl()).then(()=>alert2('Link copied'),()=>alert2(joinUrl()))}catch(e){alert2(joinUrl())}}
+function play(){
+  $('#app').innerHTML=header()+`
+  <div class="card sc" style="margin-bottom:14px"><div><div class="meta">Team score</div><div class="n" id="sc"></div></div><div style="flex:1;min-width:200px"><div class="meter"><i id="mi"></i><b id="m1"></b><b id="m2"></b></div><div class="meta" id="gl"></div></div>
+    <div class="row"><button class="btn ghost" id="pause" type="button"></button><button class="btn bad" id="end" type="button">End game</button></div></div>
+  <div class="grid"><div><div class="tabs"><button class="tab" data-tab="players" type="button" aria-selected="true">Students</button><button class="tab" data-tab="log" type="button" aria-selected="false">Task log</button></div><div id="left"></div></div>
+  <div><div class="row" style="justify-content:space-between;margin-bottom:6px"><h3>The table</h3><span class="row"><button class="btn ghost sm" id="zm" type="button">−</button><button class="btn ghost sm" id="zp" type="button">+</button><button class="btn ghost sm" id="zc" type="button">To last tile</button></span></div><div class="bsc" id="bsc"></div><div class="card" style="margin-top:10px"><h3 style="margin-bottom:6px">What happened</h3><ul class="tl" id="gl2"></ul></div></div></div>`;
+  $('#cp').onclick=copy;
+  board=new Board($('#bsc'),{});
+  $('#zp').onclick=()=>board.zoom(12);$('#zm').onclick=()=>board.zoom(-12);
+  $('#zc').onclick=()=>{const t=st.board[st.board.length-1];if(t)board.center(t.x,t.y)};
+  $('#pause').onclick=()=>send({t:'pause'});
+  $('#end').onclick=function(){if(this.dataset.sure){send({t:'end'})}else{this.dataset.sure='1';this.textContent='Sure? Tap again';setTimeout(()=>{this.dataset.sure='';this.textContent='End game'},3000)}};
+  $$('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;$$('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));update()});
+}
+function blankedSentence(tk,id){
+  if(tk.kind==='gap'){
+    const parts=String(drafts[id]||'').split(' | ');let s=esc(tk.sentence);
+    tk.blanks.forEach((b,i)=>{const v=(parts[i]||'').trim();s=s.replace('{'+i+'}',v?`<u>${esc(v)}</u>`:`<u class="empty">${esc(b.hint)}</u>`)});
+    return (tk.prompt?`<b>${esc(tk.prompt)}</b><br>`:'')+s;
+  }
+  if(tk.kind==='mc')return esc(tk.prompt)+(tk.picture?' '+tk.picture:'')+`<br>Chosen: <u>${esc(drafts[id]||'…')}</u>`;
+  return esc(tk.prompt)+'<br><u class="empty">speaking</u>';
+}
+function liveUpdate(id){
+  const el=document.querySelector('[data-live="'+id+'"]');if(!el||!st)return;
+  const l=(st.live||[]).find(x=>x.id===id);if(l&&l.task)el.innerHTML=liveHTML(l,id);
+}
+function liveHTML(l,id){return `<div class="ex">${esc(l.task.ex)}${l.tries?' · 2nd try':''}</div>${blankedSentence(l.task,id)}`}
+function update(){
+  $('#sc').textContent='⭐ '+st.score;
+  $('#mi').style.width=Math.min(100,st.score/(st.goal*1.5)*100)+'%';
+  $('#m1').style.left=(1/3*100)+'%';$('#m2').style.left=(2/3*100)+'%';
+  $('#gl').textContent=`Goal ${st.goal} points · stars: ${'⭐'.repeat(st.stars)||'none yet'} · tiles left ${st.deckLeft+st.players.reduce((a,p)=>a+p.hand,0)}`+(st.phase==='over'?' · GAME OVER':'');
+  $('#pause').textContent=st.paused?'▶ Continue':'⏸ Pause';$('#pause').disabled=st.phase!=='play';
+  $('#end').disabled=st.phase!=='play';
+  const L=$('#left');
+  if(tab==='players'){
+    L.innerHTML=`<div class="pcards">`+st.players.map(p=>{
+      const l=(st.live||[]).find(x=>x.id===p.id);
+      let body='';
+      if(p.status==='task'&&l&&l.task)body=`<div class="live" data-live="${p.id}">${liveHTML(l,p.id)}</div><button class="btn sm" data-acc="${p.id}" type="button">✓ Accept answer</button>`;
+      else if(p.status==='meeple')body='<div class="live">Choosing a helper…</div>';
+      else body='<div class="meta">Choosing a tile and a place</div>';
+      const stt=p.status==='task'?'<span class="pill task">task</span>':(p.status==='meeple'?'<span class="pill">helper</span>':'<span class="pill">thinking</span>');
+      return `<div class="pcard ${p.status==='task'?'task':''}" style="--pc:${p.color}"><div class="nm"><i class="dot" style="--pc:${p.color}"></i><span>${esc(p.name)}</span>${p.connected?'':'<span class="pill off">offline</span>'}<span class="sp">${stt}</span></div><div class="meta">First-try answers: <b>${p.ok}</b> / ${p.total} · helpers left ${p.meeples}</div>${body}</div>`}).join('')+`</div>`;
+    $$('[data-acc]').forEach(b=>b.onclick=()=>send({t:'accept',pid:b.dataset.acc}));
+  }else{
+    L.innerHTML=`<ul class="tl">`+(st.taskLog||[]).map(x=>`<li class="${x.ok?'':'bad'}"><b>${esc(x.name)}</b> ${x.ok?'✓':'✗'} <small>${esc(x.ex)}${x.why?' · '+esc(x.why):''}</small><br>${esc(String(x.q||'').replace(/\{\d\}/g,'___'))}${x.given!=null&&x.kind==='gap'?`<br><small>Answer: ${esc([].concat(x.given).join(' | '))}</small>`:''}${x.reveal?`<br><small>Correct: ${esc(x.reveal)}</small>`:''}</li>`).join('')+`</ul>`;
+  }
+  $('#gl2').innerHTML=(st.log||[]).slice(0,8).map(l=>`<li style="border-color:${l.pl!=null?(st.players.find(p=>p.n===l.pl)||{}).color||'var(--ok)':'var(--ok)'}">${esc(l.txt)}</li>`).join('');
+  board.render(st,{});
+  if(st.board.length!==lastLen){lastLen=st.board.length;const t=st.board[st.board.length-1];if(t){board.lastK=t.k;setTimeout(()=>board.center(t.x,t.y),50)}}
+  if(st.phase==='over'&&!$('#over')){const r=st.result;if(r){const d=document.createElement('div');d.id='over';d.className='card';d.style.margin='14px 0';d.innerHTML=`<h2>Game over: ${'⭐'.repeat(r.stars)||'no stars'} ${r.score} / ${r.goal}</h2><div class="rsum">${r.players.map(p=>`<span class="pill"><i class="dot" style="--pc:${p.color}"></i>${esc(p.name)}: ${p.ok}/${p.total}</span>`).join('')}</div><div class="row" style="margin-top:10px"><button class="btn gold" id="again" type="button">New game with the same students</button></div>`;$('#app').insertBefore(d,$('.grid'));$('#again').onclick=()=>{d.remove();send({t:'reset'})}}}
+  if(st.phase!=='over'){const o=$('#over');if(o)o.remove()}
+}
+connect();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Castles and Roads</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="/style.css">
+<style>
+.hero{max-width:520px;margin:6vh auto 0;display:flex;flex-direction:column;gap:16px}
+.hero .sub{color:var(--muted)}
+.code{font-family:var(--font-head);font-weight:800;font-size:2rem;letter-spacing:.3em;text-transform:uppercase;text-align:center;width:100%}
+label{font-weight:800;display:block;margin-bottom:4px}
+.tl{text-align:center;margin-top:8px}
+.tl a{color:var(--accent-deep);font-weight:800}
+.err{color:var(--bad);font-weight:800;min-height:1.4em}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div><h1>Castles and Roads</h1><p class="sub">A team game: build roads, castles and churches together and answer English tasks.</p></div>
+    <form class="card" id="f" style="display:flex;flex-direction:column;gap:12px" autocomplete="off">
+      <div><label for="code">Room code</label><input class="txt code" id="code" maxlength="4" placeholder="ABCD" inputmode="text" autocapitalize="characters"></div>
+      <div><label for="name">Your name</label><input class="txt" id="name" maxlength="14" placeholder="For example, Anna" style="width:100%"></div>
+      <div class="err" id="err" aria-live="polite"></div>
+      <button class="btn gold" type="submit" style="font-size:1.2rem">Join the game</button>
+    </form>
+    <p class="tl">Are you the teacher? <a href="/teacher">Open the teacher room</a></p>
+  </div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const q=new URLSearchParams(location.search);
+if(q.get('code'))$('#code').value=q.get('code').toUpperCase();
+try{if(!$('#name').value)$('#name').value=localStorage.getItem('cr-name')||''}catch(e){}
+$('#f').addEventListener('submit',e=>{e.preventDefault();
+  const code=$('#code').value.trim().toUpperCase(),name=$('#name').value.trim();
+  if(code.length!==4){$('#err').textContent='The code has 4 letters.';return}
+  if(!name){$('#err').textContent='Write your name.';return}
+  try{localStorage.setItem('cr-name',name)}catch(e){}
+  location.href='/play?code='+encodeURIComponent(code)+'&name='+encodeURIComponent(name);
+});
+</script>
+</body>
+</html>
