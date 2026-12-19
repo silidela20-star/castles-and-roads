@@ -154,9 +154,93 @@ const S_SPEAK = [
   'If you could add one new place to your school, what would it be? Why?'
 ].map(q => ({ kind: 'speak', ex: 'Speaking', prompt: q }));
 
+
+/* ---------------- Topic 3: Languages (Conlangs radio interview, say / tell) ---------------- */
+const mcq = (ex, prompt, right, wrong, note) => ({ kind: 'mc', ex, prompt, options: shuffle([right].concat(wrong)), answer: right, note: note || null });
+const LCOLL = [['hello', 'say'], ['a joke', 'tell'], ['a lie', 'tell'], ['a story', 'tell'], ['someone a secret', 'tell'], ['something in Italian', 'say'], ['sorry', 'say'], ['the truth', 'tell'], ['yes / no', 'say']];
+const L_COLL = LCOLL.map(c => ({ kind: 'mc', ex: 'Ex. 4 · Collocations with say and tell', prompt: '____ ' + c[0], options: ['say', 'tell'], answer: c[1], note: 'Say or tell?' }));
+const LDEF = [
+  ['conlang', 'an invented language, not a natural one'], ['pronunciation', 'the way you say the sounds of words'],
+  ['spelling', 'the letters of a word in the right order'], ['grammar', 'the rules for making sentences'],
+  ['vocabulary', 'all the words of a language'], ['author', 'the person who writes a book'],
+  ['organisers', 'people who plan an event'], ['conference', 'a big meeting of people with the same interest'],
+  ['phrase', 'a short group of words'], ['joke', 'a funny story that makes people laugh'],
+  ['secret', 'something that only a few people know'], ['truth', 'what is really true, not a lie'],
+  ['invent', 'to make something completely new'], ['planet', 'Earth, Mars and Venus are examples']
+];
+const LW = LDEF.map(d => d[0]);
+const L_DEF = LDEF.map(d => mcq('Vocabulary · Difficult words', d[1], d[0], shuffle(LW.filter(w => w !== d[0])).slice(0, 3), 'Which word is it?'));
+const LG = (ex, sentence, blanks) => G(ex, sentence, blanks);
+const L_GAP = [
+  LG('Vocabulary · Difficult words', 'A {0} is an invented language.', [{ hint: 'c _ _ _ _ _ _', ans: ['conlang'] }]),
+  LG('Vocabulary · Difficult words', 'My English is not perfect. I want to improve my {0} so people understand me.', [{ hint: 'p _ _ _ _ _ _ _ _ _ _ _ _ _', ans: ['pronunciation'] }]),
+  LG('Vocabulary · Difficult words', 'The Present Perfect is part of English {0}.', [{ hint: 'g _ _ _ _ _ _', ans: ['grammar'] }]),
+  LG('Vocabulary · Difficult words', 'J.R.R. Tolkien is the {0} of The Lord of the Rings.', [{ hint: 'a _ _ _ _ _', ans: ['author'] }]),
+  LG('Vocabulary · Difficult words', 'I learn ten new words every week, so my {0} is growing.', [{ hint: 'v _ _ _ _ _ _ _ _ _', ans: ['vocabulary'] }]),
+  LG('Collocations with say and tell', "Please don't {0} anyone my secret.", [{ hint: 's___ / t___', ans: ['tell'] }]),
+  LG('Collocations with say and tell', 'How do you {0} "thank you" in Turkish?', [{ hint: 's___ / t___', ans: ['say'] }]),
+  LG('Collocations with say and tell', 'He always {0} the truth, he never tells a lie.', [{ hint: 's___ / t___', ans: ['tells'] }])
+];
+const L_GRAM = [
+  LG('Present Perfect · for and since', "How long {0} (you / study) Elvish?", [{ hint: 'have/has + you + verb', ans: ['have you studied'] }]),
+  LG('Present Perfect · for and since', "I've studied Elvish {0} about five years.", [{ hint: 'for / since', ans: ['for'] }]),
+  LG('Present Perfect · for and since', "I've loved languages {0} I was little.", [{ hint: 'for / since', ans: ['since'] }]),
+  LG('Present Perfect · for and since', "I've loved languages {0} 2015.", [{ hint: 'for / since', ans: ['since'] }]),
+  LG('Present Perfect', 'I {0} (teach) my parents to say hello and goodbye in Elvish.', [{ hint: 'have + past participle', ans: ['have taught', 've taught'] }]),
+  LG('Present Perfect', 'I {0} (meet) lots of Elvish speakers since the conference started.', [{ hint: 'have + past participle', ans: ['have met', 've met'] }]),
+  LG('Present Perfect', '{0} you {1} (decide) what to say yet?', [{ hint: 'Have / Has', ans: ['have'] }, { hint: 'past participle', ans: ['decided'] }]),
+  LG('Present Perfect', 'James {0} (not / finish) his speech yet.', [{ hint: "hasn't + past participle", ans: ['hasnt finished', 'has not finished'] }]),
+  LG('Present Perfect', "I've {0} (practise) my speech about ten times.", [{ hint: 'past participle', ans: ['practised', 'practiced'] }]),
+  LG('Question tags', 'Elvish is a beautiful language, {0}?', [{ hint: 'tag', ans: ["isn't it"] }]),
+  LG('Question tags', 'You can speak Elvish, {0}?', [{ hint: 'tag', ans: ["can't you"] }]),
+  LG('Question tags', 'Tolkien invented everything, {0}?', [{ hint: 'tag', ans: ["didn't he"] }]),
+  LG('Question tags', "He didn't invent English, {0}?", [{ hint: 'tag', ans: ['did he'] }]),
+  LG('Past ability', 'Before he was 16, James {0} (can) speak four languages.', [{ hint: 'past of can', ans: ['could'] }]),
+  LG('Future', 'James is {0} to say a few words in Elvish tonight.', [{ hint: 'going', ans: ['going'] }])
+];
+const LR = ex => (q, right, wrong) => mcq(ex, q, right, wrong, 'Remember the radio interview.');
+const rq = LR('Ex. 1–2 · Radio interview');
+const L_READ = [
+  rq('Why do people invent languages like Elvish?', 'So people can understand each other, or for books and films', ['Because natural languages are too easy', 'Because they hate English', 'Because it is a school lesson']),
+  rq('James says invented languages …', 'can help people to communicate', ['are similar to English', 'are new']),
+  rq('James speaks Elvish with …', 'people at the conference', ['his family', 'readers of The Lord of the Rings']),
+  rq('Before he was 16, James spoke …', 'four languages', ['five languages', 'six languages']),
+  rq('Later, James is going to …', 'make a speech', ['learn Turkish', 'speak to the radio listeners']),
+  rq('What is a conlang?', 'An invented language', ['A natural language', 'A kind of book']),
+  rq('Who invented Elvish?', 'J.R.R. Tolkien', ['James', 'The radio woman']),
+  rq('How long has James studied Elvish?', 'About five years', ['About ten years', 'Since he was 16']),
+  rq('What does “Tenna\' telwan” mean?', 'See you later', ['Good morning', 'Thank you']),
+  rq('Which language did James start learning at university?', 'Turkish', ['German', 'Greek']),
+  rq('What did someone do in Elvish this morning?', 'Told a joke', ['Told a lie', 'Made a speech']),
+  rq('Who did James teach to say hello and goodbye in Elvish?', 'His parents', ['His teachers', 'The radio listeners']),
+  rq('How many times has James practised his speech?', 'About ten times', ['Once', 'About a hundred times'])
+];
+const LT = (q, tf) => ({ kind: 'mc', ex: 'True or false? · Radio interview', prompt: q, options: ['True', 'False'], answer: tf ? 'True' : 'False', note: 'Remember the radio interview.' });
+const L_TF = [
+  LT('James invented Elvish.', false), LT('Elvish is the perfect language for James.', true),
+  LT('People have invented conlangs for hundreds of years.', true), LT('Tolkien invented the pronunciation too.', true),
+  LT('James speaks five languages.', true), LT('James wrote his Elvish speech at the conference.', false),
+  LT('James is learning Turkish.', true), LT('Elvish is a natural language.', false)
+];
+const L_SPEAK = [
+  'How many languages do you speak? Which one is the easiest for you?',
+  'Is it important to learn other languages? Why do you think so?',
+  "What's difficult about learning a language? What helps you?",
+  'Would you like to learn an invented language like Elvish? Why or why not?',
+  'What do you think about people who invent languages? Is it a good hobby?',
+  'Which language would you like to learn next? Why?',
+  'When was the last time you said hello to someone? Who was it?',
+  'When was the last time you told a joke? What was it about?',
+  'Do you think it is ever OK to tell a lie? Why or why not?',
+  'Do you think flash cards help you to learn words? What else can you do to practise?',
+  'Which is more difficult in English: grammar, spelling or pronunciation? Why?',
+  'If you could invent a language, what would you call it, and who would speak it?'
+].map(q => ({ kind: 'speak', ex: 'Speaking', prompt: q }));
+
 const PACKS = {
   food: { title: 'Food and cooking', vocab: [['ex1', EX1, .4], ['ex2', EX2, .35], ['ex3', EX3, .25]], grammar: [['ex5', EX5, .55], ['ex6', EX6, .45]], speak: SPEAK },
-  school: { title: 'School: Places in a school', vocab: [['s4', S_EX4, .4], ['sp', S_PLACES, .6]], grammar: [['sr', S_READ, .35], ['stf', S_TF, .3], ['sx', S_EXAM, .35]], speak: S_SPEAK }
+  school: { title: 'School: Places in a school', vocab: [['s4', S_EX4, .4], ['sp', S_PLACES, .6]], grammar: [['sr', S_READ, .35], ['stf', S_TF, .3], ['sx', S_EXAM, .35]], speak: S_SPEAK },
+  lang: { title: 'Languages: Conlangs, say and tell', vocab: [['lc', L_COLL, .4], ['ld', L_DEF, .35], ['lg2', L_GAP, .25]], grammar: [['lgr', L_GRAM, .4], ['lr', L_READ, .4], ['ltf', L_TF, .2]], speak: L_SPEAK }
 };
 
 class TaskPicker {
@@ -197,4 +281,4 @@ class TaskPicker {
     });
   }
 }
-module.exports = { TaskPicker, norm, PACKS, counts: { S4: S_EX4.length, SP: S_PLACES.length, SR: S_READ.length, STF: S_TF.length, SX: S_EXAM.length, SSPEAK: S_SPEAK.length, EX1: EX1.length, EX2: EX2.length, EX3: EX3.length, EX5: EX5.length, EX6: EX6.length, SPEAK: SPEAK.length } };
+module.exports = { TaskPicker, norm, PACKS, counts: { LC: L_COLL.length, LD: L_DEF.length, LGAP: L_GAP.length, LGR: L_GRAM.length, LR: L_READ.length, LTF: L_TF.length, LSP: L_SPEAK.length, S4: S_EX4.length, SP: S_PLACES.length, SR: S_READ.length, STF: S_TF.length, SX: S_EXAM.length, SSPEAK: S_SPEAK.length, EX1: EX1.length, EX2: EX2.length, EX3: EX3.length, EX5: EX5.length, EX6: EX6.length, SPEAK: SPEAK.length } };
