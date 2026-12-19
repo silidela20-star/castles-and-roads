@@ -84,11 +84,12 @@ function lobby(){
   $('#app').innerHTML=header()+`<div class="card lobby">
     <h2>Waiting for students (${st.players.length}/8)</h2>
     <div class="row">${st.players.length?st.players.map(p=>`<span class="pill"><i class="dot" style="--pc:${p.color}"></i>${esc(p.name)} <span class="${p.connected?'':'off'}">${p.connected?'':'(offline)'}</span> <button class="btn bad sm" data-kick="${p.id}" type="button" aria-label="Remove ${esc(p.name)}">✕</button></span>`).join(''):'<span class="meta">Nobody has joined yet.</span>'}</div>
+    <div class="row"><label for="topic" style="font-weight:800">Topic of the tasks</label><select class="txt" id="topic">${(st.topics||[]).map(x=>`<option value="${x.id}"${x.id===(st.topic||'food')?' selected':''}>${esc(x.title)}</option>`).join('')}</select></div>
     <div class="row"><label for="deck" style="font-weight:800">Game length</label><select class="txt" id="deck"><option value="24">Short: 24 tiles (about 20 min)</option><option value="36" selected>Medium: 36 tiles (about 35 min)</option><option value="72">Full: 72 tiles (about 70 min)</option></select></div>
     <p class="meta">All students play together as one team. Everybody takes tiles and chooses where to put them. Each tile comes with a task from your textbook pages; you see every task live.</p>
     <div class="row"><button class="btn gold" id="start" type="button" ${st.players.length?'':'disabled'} style="font-size:1.15rem">▶ Start the game</button></div></div>`;
   $('#cp').onclick=copy;
-  $('#start').onclick=()=>send({t:'start',deck:+$('#deck').value});
+  $('#start').onclick=()=>send({t:'start',deck:+$('#deck').value,topic:$('#topic').value});
   $$('[data-kick]').forEach(b=>b.onclick=()=>send({t:'kick',pid:b.dataset.kick}));
 }
 function copy(){try{navigator.clipboard.writeText(joinUrl()).then(()=>alert2('Link copied'),()=>alert2(joinUrl()))}catch(e){alert2(joinUrl())}}
@@ -124,7 +125,7 @@ function update(){
   $('#sc').textContent='⭐ '+st.score;
   $('#mi').style.width=Math.min(100,st.score/(st.goal*1.5)*100)+'%';
   $('#m1').style.left=(1/3*100)+'%';$('#m2').style.left=(2/3*100)+'%';
-  $('#gl').textContent=`Goal ${st.goal} points · stars: ${'⭐'.repeat(st.stars)||'none yet'} · tiles left ${st.deckLeft+st.players.reduce((a,p)=>a+p.hand,0)}`+(st.phase==='over'?' · GAME OVER':'');
+  $('#gl').textContent=`${esc(st.topicTitle||'')} · Goal ${st.goal} points · stars: ${'⭐'.repeat(st.stars)||'none yet'} · tiles left ${st.deckLeft+st.players.reduce((a,p)=>a+p.hand,0)}`+(st.phase==='over'?' · GAME OVER':'');
   $('#pause').textContent=st.paused?'▶ Continue':'⏸ Pause';$('#pause').disabled=st.phase!=='play';
   $('#end').disabled=st.phase!=='play';
   const L=$('#left');

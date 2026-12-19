@@ -30,3 +30,10 @@
     npm install
     node server.js
     # вчитель: http://localhost:3000/teacher
+
+## Теми завдань
+
+На сторінці вчителя перед стартом є вибір **Topic of the tasks**:
+* Food and cooking (кулінарні дієслова, предмети, смаки, Present Perfect);
+* School: Places in a school (Boarding School: місця в школі, питання до тексту, Exam Spot, speaking).
+Щоб додати нову тему, потрібно лише додати набір завдань у `tasks.js`.

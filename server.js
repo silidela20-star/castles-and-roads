@@ -7,7 +7,7 @@ const { WebSocketServer } = require('ws');
 const T = require('./shared/tiles.js');
 const { TD, key } = T;
 const { Game } = require('./game.js');
-const { TaskPicker } = require('./tasks.js');
+const { TaskPicker, PACKS } = require('./tasks.js');
 
 const PORT = process.env.PORT || 3000;
 const DEBUG = !!process.env.DEBUG_ANSWERS;
@@ -24,7 +24,7 @@ class Room {
   constructor() {
     this.code = newCode(); this.teacherKey = rid(12);
     this.teachers = new Set(); this.players = new Map();
-    this.phase = 'lobby'; this.deckSize = 36; this.game = null; this.picker = new TaskPicker();
+    this.phase = 'lobby'; this.topic = 'food'; this.deckSize = 36; this.game = null; this.picker = new TaskPicker();
     this.taskLog = []; this.paused = false; this.last = Date.now(); this.flash = [];
     this.result = null;
   }
@@ -52,10 +52,11 @@ class Room {
       if (!p.pend) this.fillHand(p);
     });
   }
-  start(deckSize) {
+  start(deckSize, topic) {
+    this.topic = PACKS[topic] ? topic : 'food';
     this.deckSize = Math.max(16, Math.min(72, deckSize | 0 || 36));
     this.game = new Game(this.deckSize); this.phase = 'play'; this.paused = false; this.result = null; this.taskLog = [];
-    this.picker = new TaskPicker();
+    this.picker = new TaskPicker(this.topic);
     this.players.forEach(p => { p.hand = []; p.pend = null; p.meepleOpts = null; p.meeples = 7; p.stats = { ok: 0, total: 0 }; p.status = 'idle'; p.task = null; p.draft = null; });
     this.players.forEach(p => this.fillHand(p));
     this.game.addLog('The game has started. Work together!');
@@ -73,7 +74,7 @@ class Room {
   pub() {
     const g = this.game;
     return {
-      t: 'state', code: this.code, phase: this.phase, paused: this.paused, deckSize: this.deckSize, goal: this.goal(), stars: this.stars(),
+      t: 'state', topic: this.topic, topicTitle: PACKS[this.topic].title, topics: Object.keys(PACKS).map(k => ({ id: k, title: PACKS[k].title })), code: this.code, phase: this.phase, paused: this.paused, deckSize: this.deckSize, goal: this.goal(), stars: this.stars(),
       score: g ? g.score : 0, deckLeft: g ? g.deck.length : this.deckSize,
       board: g ? [...g.board.values()].map(t => ({ k: t.k, id: t.id, x: t.x, y: t.y, rot: t.rot })) : [],
       pieces: g ? g.pieces.map(pc => ({ k: pc.k, fi: pc.fi, pl: pc.pl })) : [],
@@ -250,7 +251,7 @@ function handle(ws, m) {
   const c = ws.ctx; if (!c) return;
   const room = rooms.get(c.code); if (!room) return;
   if (c.role === 'teacher') {
-    if (m.t === 'start') { if (room.players.size < 1) return send(ws, { t: 'toast', msg: 'Wait for at least one student.' }); room.start(m.deck); return room.broadcast(); }
+    if (m.t === 'start') { if (room.players.size < 1) return send(ws, { t: 'toast', msg: 'Wait for at least one student.' }); room.start(m.deck, m.topic); return room.broadcast(); }
     if (m.t === 'pause') { room.paused = !room.paused; return room.broadcast(); }
     if (m.t === 'end') { if (room.phase === 'play') room.finish(); return room.broadcast(); }
     if (m.t === 'reset') { room.phase = 'lobby'; room.game = null; room.result = null; room.paused = false; room.players.forEach(p => { p.hand = []; p.pend = null; p.task = null; p.status = 'idle'; }); return room.broadcast(); }
