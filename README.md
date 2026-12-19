@@ -37,4 +37,5 @@
 * Food and cooking (кулінарні дієслова, предмети, смаки, Present Perfect);
 * School: Places in a school (Boarding School: місця в школі, питання до тексту, Exam Spot, speaking).
 * Languages: Conlangs, say and tell (радіоінтерв'ю про вигадані мови, say/tell, Present Perfect, for/since, question tags).
+* Space Adventure: adjectives + prepositions (інтерв'ю з Zak Cohen: excited about, good at, scared of…, питання до тексту, багато обговорень).
 Щоб додати нову тему, потрібно лише додати набір завдань у `tasks.js`.

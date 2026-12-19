@@ -237,10 +237,131 @@ const L_SPEAK = [
   'If you could invent a language, what would you call it, and who would speak it?'
 ].map(q => ({ kind: 'speak', ex: 'Speaking', prompt: q }));
 
+/* ---------------- Topic 4: Space Adventure USA (adjectives + prepositions, Zak's interview) ---------------- */
+const ADJP = [['excited', 'about'], ['worried', 'about'], ['interested', 'in'], ['scared', 'of'], ['good', 'at'], ['bad', 'at'],
+  ['afraid', 'of'], ['keen', 'on'], ['proud', 'of'], ['nervous', 'about'], ['bored', 'with'], ['famous', 'for']];
+const ALLP = ['about', 'at', 'in', 'of', 'on', 'with', 'for'];
+const SP_PAIR = ADJP.map(a => ({ kind: 'mc', ex: 'Vocabulary · Adjectives with prepositions', prompt: a[0] + ' ____', options: shuffle([a[1]].concat(shuffle(ALLP.filter(p => p !== a[1])).slice(0, 3))), answer: a[1], note: 'Which preposition goes with this adjective?' }));
+const SP_EX5 = [
+  G('Ex. 5 · Complete the questions', 'Are you interested {0} space?', [{ hint: 'preposition', ans: ['in'] }]),
+  G('Ex. 5 · Complete the questions', 'Are you good {0} taking selfies?', [{ hint: 'preposition', ans: ['at'] }]),
+  G('Ex. 5 · Complete the questions', 'Are you excited {0} the holidays?', [{ hint: 'preposition', ans: ['about'] }]),
+  G('Ex. 5 · Complete the questions', 'Are you scared {0} spiders?', [{ hint: 'preposition', ans: ['of'] }]),
+  G('Ex. 5 · Complete the questions', 'Are you worried {0} your exams?', [{ hint: 'preposition', ans: ['about'] }]),
+  G('Ex. 5 · Complete the questions', 'Are you bad {0} computer games?', [{ hint: 'preposition', ans: ['at'] }])
+];
+const SP_GAP = [
+  G('Collocations · Zak\u2019s interview', 'Zak is not good {0} computer games.', [{ hint: 'at / in / of', ans: ['at'] }]),
+  G('Collocations · Zak\u2019s interview', 'He is scared {0} the space walk.', [{ hint: 'at / of / about', ans: ['of'] }]),
+  G('Collocations · Zak\u2019s interview', 'Zak is excited {0} meeting real astronauts.', [{ hint: 'at / of / about', ans: ['about'] }]),
+  G('Collocations · Zak\u2019s interview', 'Are you interested {0} space travel?', [{ hint: 'in / on / of', ans: ['in'] }]),
+  G('Collocations · Your life', 'My mum is worried {0} my English test.', [{ hint: 'about / of / at', ans: ['about'] }]),
+  G('Collocations · Your life', 'I am very bad {0} drawing.', [{ hint: 'at / in / of', ans: ['at'] }]),
+  G('Collocations · Your life', 'My little brother is afraid {0} the dark.', [{ hint: 'of / from / about', ans: ['of'] }]),
+  G('Collocations · Your life', 'She is proud {0} her good marks.', [{ hint: 'of / about / for', ans: ['of'] }]),
+  G('Collocations · Your life', 'We are keen {0} football. We play every day.', [{ hint: 'on / in / at', ans: ['on'] }]),
+  G('Collocations · Your life', 'Lviv is famous {0} its coffee and chocolate.', [{ hint: 'for / of / by', ans: ['for'] }]),
+  G('Collocations · Your life', 'I am nervous {0} speaking in front of the class.', [{ hint: 'about / of / at', ans: ['about'] }]),
+  G('Collocations · Your life', 'Are you bored {0} this lesson? Be honest!', [{ hint: 'with / of / at', ans: ['with'] }]),
+  G('Collocations + -ing', 'Zak is good {0} {1} (make) small rockets.', [{ hint: 'preposition', ans: ['at'] }, { hint: 'verb + ing', ans: ['making'] }]),
+  G('Collocations + -ing', 'I am scared {0} {1} (fly) in a simulator.', [{ hint: 'preposition', ans: ['of'] }, { hint: 'verb + ing', ans: ['flying'] }]),
+  G('Collocations + -ing', 'Are you interested {0} {1} (meet) an astronaut?', [{ hint: 'preposition', ans: ['in'] }, { hint: 'verb + ing', ans: ['meeting'] }]),
+  G('Collocations + -ing', 'Sofie is good {0} {1} (take) selfies.', [{ hint: 'preposition', ans: ['at'] }, { hint: 'verb + ing', ans: ['taking'] }])
+];
+const spq = (prompt, right, wrong) => ({ kind: 'mc', ex: 'Watch out! · Which sentence is correct?', prompt, options: shuffle([right].concat(wrong)), answer: right, note: 'Choose the correct sentence.' });
+const SP_ERR = [
+  spq('Which sentence is correct?', 'I am good at maths.', ['I am good in maths.', 'I am good of maths.']),
+  spq('Which sentence is correct?', 'She is scared of dogs.', ['She is scared from dogs.', 'She is scared about dogs.']),
+  spq('Which sentence is correct?', 'We are interested in space.', ['We are interested of space.', 'We are interested at space.']),
+  spq('Which sentence is correct?', 'He is bad at computer games.', ['He is bad in computer games.', 'He is bad on computer games.']),
+  spq('Which sentence is correct?', 'I am worried about my exams.', ['I am worried for my exams.', 'I am worried of my exams.']),
+  spq('Which sentence is correct?', 'They are excited about the camp.', ['They are excited for the camp.', 'They are excited of the camp.']),
+  spq('Which sentence is correct?', 'Are you good at taking selfies?', ['Are you good at take selfies?', 'Are you good in taking selfies?']),
+  spq('Which sentence is correct?', 'My sister is afraid of spiders.', ['My sister is afraid from spiders.', 'My sister is afraid about spiders.']),
+  spq('Which sentence is correct?', 'I am scared of flying.', ['I am scared of fly.', 'I am scared to flying.']),
+  spq('Which sentence is correct?', 'Zak is not good at computer games.', ['Zak is not good in computer games.', 'Zak does not good at computer games.'])
+];
+const SWD = [
+  ['simulator', 'a machine that feels like a real flight, like a big computer game'], ['astronaut', 'a person who travels into space'],
+  ['rocket', 'a vehicle that flies into space'], ['cadet', 'a young person who is learning to do a special job'],
+  ['alien', 'a creature from another planet'], ['space walk', 'when an astronaut leaves the spaceship and moves in space'],
+  ['summer camp', 'a place where children stay and do activities in the holidays'], ['selfie', 'a photo of yourself that you take with your phone'],
+  ['interview', 'a conversation where a journalist asks someone questions'], ['activities', 'things you do for fun, like games and sport'],
+  ['exams', 'tests that you take at school'], ['spiders', 'small animals with eight legs']
+];
+const SPW = SWD.map(d => d[0]);
+const SP_DEF = SWD.map(d => mcq('Vocabulary · Words from the text', d[1], d[0], shuffle(SPW.filter(w => w !== d[0])).slice(0, 3), 'Which word is it?'));
+const sr = (q, right, wrong, ex) => mcq(ex || 'Ex. 2 · Zak\u2019s interview', q, right, wrong, 'Think about the interview.');
+const SP_TEXT = [
+  sr('Is Zak enjoying Space Camp?', 'Yes, he is.', ['No, he isn\u2019t.', 'Yes, he does.']),
+  sr('What is he doing in the photo on the right?', 'He is sitting in a special chair in a simulator.', ['He is walking in space.', 'He is making a rocket.']),
+  sr('Is he good at it?', 'No, he isn\u2019t.', ['Yes, he is.', 'Yes, he does.']),
+  sr('Why is he scared of the space walk?', 'Because he doesn\u2019t want to be sick.', ['Because he is bad at selfies.', 'Because he is worried about aliens.']),
+  sr('What things can he make at the camp?', 'Small rockets', ['Computer games', 'Space chairs']),
+  sr('Who can he meet at the camp?', 'Real astronauts', ['Aliens', 'Zoom Magazine readers']),
+  sr('How old is Zak?', '14', ['13', '16']),
+  sr('Where is The Space Adventure Summer Camp?', 'In Orlando', ['In Houston', 'In Lima']),
+  sr('Which magazine is the interview from?', 'Zoom Magazine', ['Space Weekly', 'Teen Today']),
+  sr('Why is the camp a bit difficult for Zak?', 'He is not good at computer games.', ['He is scared of astronauts.', 'He is worried about his exams.']),
+  sr('What is a simulator like?', 'A big computer game', ['A real rocket', 'A summer camp']),
+  sr('How does Zak feel about meeting astronauts?', 'Excited', ['Scared', 'Bored']),
+  sr('What does Zak say about aliens?', 'There aren\u2019t any aliens in Space Adventure.', ['There are a lot of aliens at the camp.', 'He has met an alien.'])
+];
+const SPT = (q, tf) => ({ kind: 'mc', ex: 'True or false? · Zak\u2019s interview', prompt: q, options: ['True', 'False'], answer: tf ? 'True' : 'False', note: 'Remember the interview.' });
+const SP_TF = [
+  SPT('Zak is 14 years old.', true), SPT('Zak is at a summer camp in Orlando.', true), SPT('Zak is really flying into space in the photo.', false),
+  SPT('Zak is good at computer games.', false), SPT('Zak is having fun at the camp.', true), SPT('Zak is scared of the space walk.', true),
+  SPT('Zak is excited about meeting real astronauts.', true), SPT('There are aliens at Space Adventure.', false),
+  SPT('Campers can make small rockets.', true), SPT('Zak wants to be sick in the simulator.', false)
+];
+const SP_GRAM = [
+  G('Grammar · Present Continuous', 'What {0} you {1} (do) in this photo?', [{ hint: 'am / is / are', ans: ['are'] }, { hint: 'verb + ing', ans: ['doing'] }]),
+  G('Grammar · Present Continuous', "I'm {0} (sit) in a special chair.", [{ hint: 'verb + ing', ans: ['sitting'] }]),
+  G('Grammar · Present Continuous', 'Zak {0} (not / fly) into space. He is in a simulator.', [{ hint: "isn't + verb + ing", ans: ['isnt flying', 'is not flying'] }]),
+  G('Grammar · Present Continuous', '{0} you {1} (enjoy) it? Yes, I am.', [{ hint: 'am / is / are', ans: ['are'] }, { hint: 'verb + ing', ans: ['enjoying'] }]),
+  G('Grammar · can / can\u2019t', 'We {0} make small rockets at the camp.', [{ hint: 'can / can\u2019t', ans: ['can'] }]),
+  G('Grammar · can / can\u2019t', 'Zak {0} meet real astronauts there.', [{ hint: 'can / can\u2019t', ans: ['can'] }]),
+  G('Grammar · there is / there are', 'There {0} any aliens in Space Adventure!', [{ hint: "aren't / isn't", ans: ['arent', 'are not'] }]),
+  G('Grammar · there is / there are', '{0} there a simulator for space walking? Yes, there {1}.', [{ hint: 'Is / Are', ans: ['is'] }, { hint: 'is / are', ans: ['is'] }]),
+  G('Grammar · want to', 'Zak {0} want {1} be sick.', [{ hint: "doesn't / isn't", ans: ['doesnt', 'does not'] }, { hint: 'to / –', ans: ['to'] }]),
+  G('Grammar · Present Simple', 'He {0} (not / like) space walking.', [{ hint: "doesn't + verb", ans: ['doesnt like', 'does not like'] }]),
+  G('Grammar · Present Simple', 'We {0} (learn) a lot about space at the camp.', [{ hint: 'verb', ans: ['learn'] }]),
+  G('Grammar · Present Simple', 'Zak {0} (love) the camp.', [{ hint: 'verb + s', ans: ['loves'] }])
+];
+const SP_TALK = [
+  'Are you good at computer games? What games are you good at, and what are you bad at? Use "good at" and "bad at".',
+  'Are you scared of anything? Tell your team: "I\u2019m scared of …". What helps you when you are scared?',
+  'What are you excited about this month? Use "I\u2019m excited about …".',
+  'What are you worried about at school? Use "I\u2019m worried about …".',
+  'What are you interested in? Tell your team about your hobby. Use "I\u2019m interested in …".',
+  'Make a sentence about a classmate: "… is good at …". Do your friends agree?',
+  'Make three sentences about your family: one with "good at", one with "scared of" and one with "worried about".',
+  'Are you afraid of the dark, heights or spiders? Use "I\u2019m afraid of …" and explain why.',
+  'What are you proud of? Use "I\u2019m proud of …" and tell the team why.',
+  'Ask a team member three questions with the adjectives: "Are you interested in …?", "Are you good at …?", "Are you scared of …?"'
+].map(q => ({ kind: 'speak', ex: 'Speaking · Use the collocation', prompt: q }));
+const SP_SPEAK = [
+  'Would you like to go to a Space Camp? Why or why not? (Ex. 1 question)',
+  'What activities can Zak do at the camp? Which one would you like most?',
+  'Zak is scared of the space walk. Do you think you would be scared too? Why?',
+  'Would you like to meet a real astronaut? What would you ask?',
+  'Zak is not good at computer games, but he is having fun. Is it important to be good at something to enjoy it? What do you think?',
+  'Do you think space travel is interesting or boring? Why?',
+  'Do you think there are aliens somewhere in space? Why do you think so?',
+  'Is a simulator a good way to learn about space? What are the good and bad points?',
+  'Zak is only 14. Do you think teenagers should go to summer camps? What do you think?',
+  'Which summer camp would you like to go to: space, music, sport or art? Why?',
+  'What would be difficult for you at Space Camp? What would be easy?',
+  'If you could fly into space for one day, what would you do first?',
+  'How do you feel before a big test or a presentation? Are you nervous or excited?',
+  'Do you like making things with your hands, like Zak\u2019s rockets? What have you made?'
+].map(q => ({ kind: 'speak', ex: 'Discussion · The interview', prompt: q }));
+
 const PACKS = {
   food: { title: 'Food and cooking', vocab: [['ex1', EX1, .4], ['ex2', EX2, .35], ['ex3', EX3, .25]], grammar: [['ex5', EX5, .55], ['ex6', EX6, .45]], speak: SPEAK },
   school: { title: 'School: Places in a school', vocab: [['s4', S_EX4, .4], ['sp', S_PLACES, .6]], grammar: [['sr', S_READ, .35], ['stf', S_TF, .3], ['sx', S_EXAM, .35]], speak: S_SPEAK },
-  lang: { title: 'Languages: Conlangs, say and tell', vocab: [['lc', L_COLL, .4], ['ld', L_DEF, .35], ['lg2', L_GAP, .25]], grammar: [['lgr', L_GRAM, .4], ['lr', L_READ, .4], ['ltf', L_TF, .2]], speak: L_SPEAK }
+  lang: { title: 'Languages: Conlangs, say and tell', vocab: [['lc', L_COLL, .4], ['ld', L_DEF, .35], ['lg2', L_GAP, .25]], grammar: [['lgr', L_GRAM, .4], ['lr', L_READ, .4], ['ltf', L_TF, .2]], speak: L_SPEAK },
+  space: { title: 'Space Adventure: adjectives + prepositions', vocab: [['sp1', SP_PAIR, .15], ['sp2', SP_EX5, .15], ['sp3', SP_GAP, .25], ['sp4', SP_ERR, .2], ['sp5', SP_DEF, .1], ['sp6', SP_TALK, .15]], grammar: [['st1', SP_TEXT, .3], ['st2', SP_TF, .2], ['st3', SP_GRAM, .2], ['st4', SP_ERR, .1], ['st5', SP_TALK, .1], ['st6', SP_SPEAK, .1]], speak: SP_SPEAK.concat(SP_TALK) }
 };
 
 class TaskPicker {
@@ -281,4 +402,4 @@ class TaskPicker {
     });
   }
 }
-module.exports = { TaskPicker, norm, PACKS, counts: { LC: L_COLL.length, LD: L_DEF.length, LGAP: L_GAP.length, LGR: L_GRAM.length, LR: L_READ.length, LTF: L_TF.length, LSP: L_SPEAK.length, S4: S_EX4.length, SP: S_PLACES.length, SR: S_READ.length, STF: S_TF.length, SX: S_EXAM.length, SSPEAK: S_SPEAK.length, EX1: EX1.length, EX2: EX2.length, EX3: EX3.length, EX5: EX5.length, EX6: EX6.length, SPEAK: SPEAK.length } };
+module.exports = { TaskPicker, norm, PACKS, counts: { SPT: SP_TEXT.length, SPTF: SP_TF.length, SPG: SP_GAP.length, SPGR: SP_GRAM.length, SPE: SP_ERR.length, SPD: SP_DEF.length, SPP: SP_PAIR.length, SPS: SP_SPEAK.length, SPTK: SP_TALK.length, LC: L_COLL.length, LD: L_DEF.length, LGAP: L_GAP.length, LGR: L_GRAM.length, LR: L_READ.length, LTF: L_TF.length, LSP: L_SPEAK.length, S4: S_EX4.length, SP: S_PLACES.length, SR: S_READ.length, STF: S_TF.length, SX: S_EXAM.length, SSPEAK: S_SPEAK.length, EX1: EX1.length, EX2: EX2.length, EX3: EX3.length, EX5: EX5.length, EX6: EX6.length, SPEAK: SPEAK.length } };
